@@ -1,0 +1,472 @@
+<UserControl x:Class="Client.WPF.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+
+    <UserControl.Resources>
+
+        <!-- ── Local accent brushes ──────────────────────────────────────── -->
+        <SolidColorBrush x:Key="NeonCyan"   Color="#3BF3FF" />
+        <SolidColorBrush x:Key="NeonPurple" Color="#A855F7" />
+        <SolidColorBrush x:Key="NeonPink"   Color="#EC4899" />
+        <SolidColorBrush x:Key="NeonYellow" Color="#F59E0B" />
+
+        <!-- KPI card style -->
+        <Style x:Key="KpiCardStyle" TargetType="Border" BasedOn="{StaticResource GlassCardStyle}">
+            <Setter Property="Margin"  Value="0,0,16,0" />
+            <Setter Property="Padding" Value="20,18" />
+        </Style>
+
+        <!-- Feed item pill -->
+        <Style x:Key="FeedPillStyle" TargetType="Border">
+            <Setter Property="Background"      Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="BorderBrush"     Value="{DynamicResource BorderBrushNeon}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius"    Value="12" />
+            <Setter Property="Padding"         Value="14,10" />
+            <Setter Property="Margin"          Value="0,0,0,10" />
+        </Style>
+
+        <!-- Donut chart Path style: arc-stroke, no fill -->
+        <Style x:Key="DonutArcStyle" TargetType="Path">
+            <Setter Property="Fill"           Value="Transparent" />
+            <Setter Property="StrokeThickness" Value="14" />
+            <Setter Property="StrokeLineJoin"  Value="Round" />
+            <Setter Property="StrokeStartLineCap" Value="Round" />
+            <Setter Property="StrokeEndLineCap"   Value="Round" />
+        </Style>
+
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  Focusable="False">
+        <StackPanel>
+
+            <!-- Status bar -->
+            <TextBlock Text="{Binding StatusMessage}"
+                       Margin="0,0,0,20"
+                       FontSize="12"
+                       Foreground="{DynamicResource TextMutedBrush}" />
+
+            <!-- ══ KPI CARDS ═══════════════════════════════════════════════ -->
+            <UniformGrid Rows="1" Margin="0,0,0,20">
+                <ItemsControl ItemsSource="{Binding Metrics}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource KpiCardStyle}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*"    />
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Neon accent bar -->
+                                    <Border Grid.Row="0" Height="3" CornerRadius="2"
+                                            Margin="0,0,0,14" HorizontalAlignment="Left" Width="32">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="#A855F7" Offset="0" />
+                                                <GradientStop Color="#3BF3FF" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+
+                                    <TextBlock Grid.Row="1" Text="{Binding Title}"
+                                               FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               Margin="0,0,0,6" />
+
+                                    <TextBlock Grid.Row="2" Text="{Binding Value}"
+                                               FontSize="34" FontWeight="Bold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               Margin="0,0,0,8" />
+
+                                    <TextBlock Grid.Row="3" Text="{Binding Caption}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </UniformGrid>
+
+            <!-- ══ QUICK ACTIONS (Admin only) ══════════════════════════════ -->
+            <Border Style="{StaticResource GlassCardStyle}"
+                    Margin="0,0,0,20"
+                    Visibility="{Binding IsAdmin, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Left" Margin="0,0,32,0" VerticalAlignment="Center">
+                        <TextBlock Text="Quick Actions"
+                                   FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Jump directly to common administrative workflows."
+                                   Margin="0,4,0,0" FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <WrapPanel VerticalAlignment="Center">
+                        <Button Content="Manage Users"  Margin="0,0,12,0"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="Users" />
+                        <Button Content="Manage Orders" Margin="0,0,12,0"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="Orders" />
+                        <Button Content="Activity Logs" Margin="0,0,12,0"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="Activity Logs" />
+                        <Button Content="Backups"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="Backups" />
+                    </WrapPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- ══ ANALYTICS + LIVE FEED ════════════════════════════════════ -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.5*" />
+                    <ColumnDefinition Width="1*"   />
+                </Grid.ColumnDefinitions>
+
+                <!-- ── Analytics Card ───────────────────────────────────── -->
+                <Border Grid.Column="0"
+                        Style="{StaticResource GlassCardStyle}"
+                        Margin="0,0,16,0">
+                    <StackPanel>
+
+                        <!-- Header -->
+                        <DockPanel Margin="0,0,0,24">
+                            <StackPanel DockPanel.Dock="Left">
+                                <TextBlock Text="Analytics Overview"
+                                           FontSize="16" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="Live business posture drawn from the connected WCF services."
+                                           Margin="0,4,0,0" FontSize="12"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+
+                            <!-- LIVE badge -->
+                            <Border DockPanel.Dock="Right" VerticalAlignment="Center"
+                                    Background="#1A3BF3FF" BorderBrush="#553BF3FF"
+                                    BorderThickness="1" CornerRadius="8" Padding="10,4">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="6" Height="6" Margin="0,0,6,0"
+                                             Fill="{StaticResource NeonCyan}" />
+                                    <TextBlock Text="LIVE" FontSize="10" FontWeight="Bold"
+                                               Foreground="{StaticResource NeonCyan}" />
+                                </StackPanel>
+                            </Border>
+                        </DockPanel>
+
+                        <!-- ── Admin: Two side-by-side donut charts ──────── -->
+                        <Grid Visibility="{Binding IsAdmin, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Donut 1 – User Accounts -->
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                <TextBlock Text="User Accounts"
+                                           FontSize="13" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           HorizontalAlignment="Center" Margin="0,0,0,16" />
+
+                                <!-- Donut ring + legend side-by-side -->
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Ring (120×120 canvas in a 120×120 viewbox) -->
+                                    <Viewbox Grid.Column="0" Width="120" Height="120" Margin="0,0,20,0">
+                                        <!-- Background track circle -->
+                                        <Grid Width="100" Height="100">
+                                            <Ellipse Stroke="#14FFFFFF" StrokeThickness="14"
+                                                     Width="70" Height="70"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center"
+                                                     Fill="Transparent" />
+                                            <!-- Arc segments -->
+                                            <ItemsControl
+                                                ItemsSource="{Binding TrendBars,
+                                                    Converter={StaticResource DonutChartConverter},
+                                                    ConverterParameter='0,4'}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <Grid />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Path Style="{StaticResource DonutArcStyle}"
+                                                              Data="{Binding PathData}"
+                                                              Stroke="{Binding Brush}"
+                                                              Width="100" Height="100"
+                                                              Stretch="None" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Grid>
+                                    </Viewbox>
+
+                                    <!-- Legend -->
+                                    <ItemsControl Grid.Column="1" VerticalAlignment="Center"
+                                                  ItemsSource="{Binding TrendBars,
+                                                      Converter={StaticResource DonutChartConverter},
+                                                      ConverterParameter='0,4'}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*"    />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Ellipse Grid.Column="0" Width="9" Height="9"
+                                                             Fill="{Binding Brush}"
+                                                             VerticalAlignment="Center"
+                                                             Margin="0,0,8,0" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Label}"
+                                                               FontSize="12"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Value}"
+                                                               FontSize="12" FontWeight="Bold"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                                               Margin="8,0,0,0"
+                                                               VerticalAlignment="Center" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- Divider -->
+                            <Border Grid.Column="0" BorderThickness="0,0,1,0"
+                                    BorderBrush="{DynamicResource BorderBrushNeon}"
+                                    Margin="0,0,-8,0" />
+
+                            <!-- Donut 2 – Order Status -->
+                            <StackPanel Grid.Column="1" Margin="24,0,0,0">
+                                <TextBlock Text="Order Status"
+                                           FontSize="13" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           HorizontalAlignment="Center" Margin="0,0,0,16" />
+
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Viewbox Grid.Column="0" Width="120" Height="120" Margin="0,0,20,0">
+                                        <Grid Width="100" Height="100">
+                                            <Ellipse Stroke="#14FFFFFF" StrokeThickness="14"
+                                                     Width="70" Height="70"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center"
+                                                     Fill="Transparent" />
+                                            <ItemsControl
+                                                ItemsSource="{Binding TrendBars,
+                                                    Converter={StaticResource DonutChartConverter},
+                                                    ConverterParameter='4,4'}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <Grid />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Path Style="{StaticResource DonutArcStyle}"
+                                                              Data="{Binding PathData}"
+                                                              Stroke="{Binding Brush}"
+                                                              Width="100" Height="100"
+                                                              Stretch="None" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Grid>
+                                    </Viewbox>
+
+                                    <ItemsControl Grid.Column="1" VerticalAlignment="Center"
+                                                  ItemsSource="{Binding TrendBars,
+                                                      Converter={StaticResource DonutChartConverter},
+                                                      ConverterParameter='4,4'}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*"    />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Ellipse Grid.Column="0" Width="9" Height="9"
+                                                             Fill="{Binding Brush}"
+                                                             VerticalAlignment="Center"
+                                                             Margin="0,0,8,0" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Label}"
+                                                               FontSize="12"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Value}"
+                                                               FontSize="12" FontWeight="Bold"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                                               Margin="8,0,0,0"
+                                                               VerticalAlignment="Center" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- ── Non-Admin: Single centred donut chart ──────── -->
+                        <Grid Visibility="{Binding IsAdmin, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="Activity Breakdown"
+                                           FontSize="13" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           HorizontalAlignment="Center" Margin="0,0,0,16" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*"    />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Viewbox Grid.Column="0" Width="150" Height="150" Margin="0,0,28,0">
+                                        <Grid Width="100" Height="100">
+                                            <Ellipse Stroke="#14FFFFFF" StrokeThickness="14"
+                                                     Width="70" Height="70"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center"
+                                                     Fill="Transparent" />
+                                            <ItemsControl
+                                                ItemsSource="{Binding TrendBars,
+                                                    Converter={StaticResource DonutChartConverter}}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <Grid />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Path Style="{StaticResource DonutArcStyle}"
+                                                              Data="{Binding PathData}"
+                                                              Stroke="{Binding Brush}"
+                                                              Width="100" Height="100"
+                                                              Stretch="None" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Grid>
+                                    </Viewbox>
+
+                                    <ItemsControl Grid.Column="1" VerticalAlignment="Center" MinWidth="150"
+                                                  ItemsSource="{Binding TrendBars,
+                                                      Converter={StaticResource DonutChartConverter}}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,6">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*"    />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Ellipse Grid.Column="0" Width="10" Height="10"
+                                                             Fill="{Binding Brush}"
+                                                             VerticalAlignment="Center"
+                                                             Margin="0,0,10,0" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Label}"
+                                                               FontSize="13"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Value}"
+                                                               FontSize="13" FontWeight="Bold"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                                               Margin="12,0,0,0"
+                                                               VerticalAlignment="Center" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                    </StackPanel>
+                </Border>
+
+                <!-- ── Live Feed Card ────────────────────────────────────── -->
+                <Border Grid.Column="1"
+                        Style="{StaticResource GlassCardStyle}">
+                    <StackPanel>
+
+                        <DockPanel Margin="0,0,0,20">
+                            <StackPanel>
+                                <TextBlock Text="Live Feed"
+                                           FontSize="16" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="Recent events, due dates &amp; audit signals."
+                                           Margin="0,4,0,0" FontSize="12"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <ItemsControl ItemsSource="{Binding FeedItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource FeedPillStyle}">
+                                        <DockPanel>
+                                            <Ellipse DockPanel.Dock="Left"
+                                                     Width="7" Height="7"
+                                                     Margin="0,0,10,0"
+                                                     VerticalAlignment="Center">
+                                                <Ellipse.Fill>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#A855F7" Offset="0" />
+                                                        <GradientStop Color="#3BF3FF" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Ellipse.Fill>
+                                            </Ellipse>
+                                            <TextBlock Text="{Binding}"
+                                                       FontSize="12"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       TextWrapping="Wrap"
+                                                       VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                    </StackPanel>
+                </Border>
+
+            </Grid>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,396 @@
+<UserControl x:Class="Client.WPF.Views.BackupRestoreView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <Style x:Key="BackupKpiCardStyle"
+               TargetType="Border"
+               BasedOn="{StaticResource GlassCardStyle}">
+            <Setter Property="Margin" Value="0,0,8,8" />
+        </Style>
+
+        <Style x:Key="BackupStatusBadgeBorderStyle"
+               TargetType="Border">
+            <Setter Property="CornerRadius" Value="999" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushNeon}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StatusKey}" Value="created">
+                    <Setter Property="Background" Value="#2253A0FF" />
+                    <Setter Property="BorderBrush" Value="#6653A0FF" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKey}" Value="restored">
+                    <Setter Property="Background" Value="#2248E1A1" />
+                    <Setter Property="BorderBrush" Value="#6648E1A1" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="BackupStatusBadgeTextStyle"
+               TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StatusKey}" Value="created">
+                    <Setter Property="Foreground" Value="#FFC6DEFF" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKey}" Value="restored">
+                    <Setter Property="Foreground" Value="#FFB8FFD9" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  Padding="0"
+                  Focusable="False">
+        <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="{Binding StatusMessage}"
+                   Margin="0,0,0,16"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   TextWrapping="Wrap" />
+
+        <UniformGrid Grid.Row="1"
+                     Columns="4"
+                     Margin="0,0,0,24">
+            <Border Style="{StaticResource BackupKpiCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Visible Backups"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding VisibleBackupsCount}"
+                               Margin="0,8,0,0"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="Filtered recovery points after search, status, and sort preferences are applied."
+                               Margin="0,8,0,0"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource BackupKpiCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Restored"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding RestoredBackupsCount}"
+                               Margin="0,8,0,0"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="Backups in the current result set that have already been used for recovery."
+                               Margin="0,8,0,0"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource BackupKpiCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Total Size"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding TotalBackupSizeBytes, StringFormat={}{0:N0} bytes}"
+                               Margin="0,8,0,0"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="{Binding TotalBackupSizeLabel, StringFormat=Approx. {0}}"
+                               Margin="0,8,0,0"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource BackupKpiCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Current Edge"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding LatestBackupName}"
+                               Margin="0,8,0,0"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="Top row after the active sort order, matching what the admin table prioritizes."
+                               Margin="0,8,0,0"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <Border Grid.Row="2"
+                Margin="0,0,0,24"
+                Padding="24,16"
+                CornerRadius="18"
+                Background="#18FFBF48"
+                BorderBrush="#55FFBF48"
+                BorderThickness="1">
+            <TextBlock Text="{Binding RestoreAdvisory}"
+                       Foreground="#FFFFE3B0"
+                       TextWrapping="Wrap" />
+        </Border>
+
+        <Border Grid.Row="3"
+                Style="{StaticResource GlassCardStyle}"
+                Margin="0,0,0,24">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Margin="0,0,0,16">
+                    <TextBlock Text="Filter Backups"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="Search by backup file name, narrow the status, and reorder the recovery timeline the same way the MERN backup module does."
+                               Margin="0,6,0,0"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2.1*" />
+                        <ColumnDefinition Width="1.1*" />
+                        <ColumnDefinition Width="1.1*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0"
+                                Margin="0,0,16,0">
+                        <TextBlock Text="Search Backup"
+                                   Margin="0,0,0,8"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                 Text="{Binding DraftSearchText, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1"
+                                Margin="0,0,16,0">
+                        <TextBlock Text="Status"
+                                   Margin="0,0,0,8"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                        <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                                  SelectedValue="{Binding DraftStatusFilter, UpdateSourceTrigger=PropertyChanged}"
+                                  SelectedValuePath="Tag">
+                            <ComboBoxItem Content="All Statuses"
+                                          Tag="" />
+                            <ComboBoxItem Content="Created"
+                                          Tag="created" />
+                            <ComboBoxItem Content="Restored"
+                                          Tag="restored" />
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2"
+                                Margin="0,0,16,0">
+                        <TextBlock Text="Sort"
+                                   Margin="0,0,0,8"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                        <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                                  SelectedValue="{Binding DraftSortFilter, UpdateSourceTrigger=PropertyChanged}"
+                                  SelectedValuePath="Tag">
+                            <ComboBoxItem Content="Newest First"
+                                          Tag="newest" />
+                            <ComboBoxItem Content="Oldest First"
+                                          Tag="oldest" />
+                        </ComboBox>
+                    </StackPanel>
+
+                    <Button Grid.Column="3"
+                            Margin="0,24,16,0"
+                            VerticalAlignment="Bottom"
+                            Content="Search"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding ApplyFiltersCommand}" />
+
+                    <Button Grid.Column="4"
+                            Margin="0,24,16,0"
+                            VerticalAlignment="Bottom"
+                            Content="Clear Filters"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Command="{Binding ClearFiltersCommand}" />
+
+                    <Button Grid.Column="5"
+                            Margin="0,24,0,0"
+                            VerticalAlignment="Bottom"
+                            Content="Refresh"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Command="{Binding ResetAndRefreshCommand}" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="4"
+                Style="{StaticResource GlassCardStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <DockPanel Margin="0,0,0,16">
+                    <StackPanel DockPanel.Dock="Left">
+                        <TextBlock Text="{Binding DisplayName}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding Subtitle}"
+                                   Margin="0,6,0,0"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Right"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <Border Background="{DynamicResource SurfaceAltBrush}"
+                                BorderBrush="{DynamicResource BorderBrushNeon}"
+                                BorderThickness="1"
+                                CornerRadius="16"
+                                Padding="14,10"
+                                Margin="0,0,12,0">
+                            <TextBlock Text="{Binding VisibleBackupsCount, StringFormat=Visible Rows: {0}}"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </Border>
+                        <Button Content="Create Backup"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding CreateBackupCommand}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <Grid Grid.Row="1">
+                    <DataGrid Style="{StaticResource ModernDataGridStyle}"
+                              ItemsSource="{Binding ItemsView}"
+                              Visibility="{Binding HasVisibleBackups, Converter={StaticResource BooleanToVisibilityConverter}}"
+                              MaxHeight="520">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="#"
+                                                Binding="{Binding RowNumber}"
+                                                Width="38" />
+                            <DataGridTextColumn Header="File"
+                                                Binding="{Binding BackupName}"
+                                                Width="*" />
+                            <DataGridTemplateColumn Header="Status"
+                                                    Width="82">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource BackupStatusBadgeBorderStyle}"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding StatusLabel}"
+                                                       Style="{StaticResource BackupStatusBadgeTextStyle}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Size"
+                                                    Width="88">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding SizeLabel}"
+                                                   VerticalAlignment="Center"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Created"
+                                                Binding="{Binding CreatedAt, StringFormat={}{0:dd MMM yyyy HH:mm}}"
+                                                Width="130" />
+                            <DataGridTemplateColumn Header="Restore Mode"
+                                                    Width="112">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                                                  SelectedValue="{Binding RestoreMode, UpdateSourceTrigger=PropertyChanged}"
+                                                  SelectedValuePath="Tag">
+                                            <ComboBoxItem Content="Merge"
+                                                          Tag="merge" />
+                                            <ComboBoxItem Content="Replace"
+                                                          Tag="replace" />
+                                        </ComboBox>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Actions"
+                                                    Width="132">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal"
+                                                    VerticalAlignment="Center">
+                                            <Button Content="Restore"
+                                                    Margin="0,0,6,0"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Padding="10,5" />
+                                            <Button Content="Delete"
+                                                    Style="{StaticResource DangerButtonStyle}"
+                                                    Command="{Binding DataContext.DeleteBackupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Padding="10,5" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Border Background="{DynamicResource SurfaceAltBrush}"
+                            BorderBrush="{DynamicResource BorderBrushNeon}"
+                            BorderThickness="1"
+                            CornerRadius="22"
+                            Padding="32"
+                            Visibility="{Binding HasVisibleBackups, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                        <StackPanel VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    MaxWidth="520">
+                            <TextBlock Text="{Binding EmptyStateTitle}"
+                                       FontSize="20"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       TextAlignment="Center" />
+                            <TextBlock Text="{Binding EmptyStateDescription}"
+                                       Margin="0,10,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap" />
+                            <Button Content="Create Backup"
+                                    Width="150"
+                                    Margin="0,22,0,0"
+                                    HorizontalAlignment="Center"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Command="{Binding CreateBackupCommand}" />
+                        </StackPanel>
+                    </Border>
+
+                    <ProgressBar VerticalAlignment="Top"
+                                 Margin="0,0,0,10"
+                                 IsIndeterminate="True"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+    </ScrollViewer>
+</UserControl>

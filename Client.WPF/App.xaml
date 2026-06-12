@@ -1,0 +1,53 @@
+<Application x:Class="Client.WPF.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:Client.WPF.Views"
+             xmlns:viewModels="clr-namespace:Client.WPF.ViewModels"
+             xmlns:helpers="clr-namespace:Client.WPF.Infrastructure.Helpers">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Colors.xaml" />
+                <ResourceDictionary Source="Themes/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+            <helpers:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" />
+            <helpers:DonutChartConverter x:Key="DonutChartConverter" />
+
+            <DataTemplate DataType="{x:Type viewModels:LoginViewModel}">
+                <views:LoginView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:DashboardViewModel}">
+                <views:DashboardView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:BooksViewModel}">
+                <views:BooksView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:UsersViewModel}">
+                <views:UsersView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:OrdersViewModel}">
+                <views:OrdersView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:BorrowManagementViewModel}">
+                <views:BorrowManagementView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:ReservationManagementViewModel}">
+                <views:ReservationManagementView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:FineManagementViewModel}">
+                <views:FineManagementView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:ActivityLogsViewModel}">
+                <views:ActivityLogsView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:SubscriptionManagementViewModel}">
+                <views:SubscriptionManagementView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:BackupRestoreViewModel}">
+                <views:BackupRestoreView />
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

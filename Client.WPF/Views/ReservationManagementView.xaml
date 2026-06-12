@@ -1,0 +1,456 @@
+<UserControl x:Class="Client.WPF.Views.ReservationManagementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <Style x:Key="ReservationKpiCardStyle"
+               TargetType="Border"
+               BasedOn="{StaticResource GlassCardStyle}">
+            <Setter Property="Margin" Value="0,0,8,8" />
+        </Style>
+
+        <Style x:Key="ReservationStatusBadgeBorderStyle"
+               TargetType="Border">
+            <Setter Property="CornerRadius" Value="999" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushNeon}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StatusKey}" Value="pending">
+                    <Setter Property="Background" Value="#22FFBF48" />
+                    <Setter Property="BorderBrush" Value="#66FFBF48" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKey}" Value="reserved">
+                    <Setter Property="Background" Value="#2253A0FF" />
+                    <Setter Property="BorderBrush" Value="#6653A0FF" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKey}" Value="fulfilled">
+                    <Setter Property="Background" Value="#2248E1A1" />
+                    <Setter Property="BorderBrush" Value="#6648E1A1" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKey}" Value="cancelled">
+                    <Setter Property="Background" Value="#22FF5A7A" />
+                    <Setter Property="BorderBrush" Value="#66FF5A7A" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKey}" Value="expired">
+                    <Setter Property="Background" Value="#22536F8A" />
+                    <Setter Property="BorderBrush" Value="#666A8198" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ReservationStatusBadgeTextStyle"
+               TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StatusKey}" Value="pending">
+                    <Setter Property="Foreground" Value="#FFFFD47A" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKey}" Value="reserved">
+                    <Setter Property="Foreground" Value="#FFC6DEFF" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKey}" Value="fulfilled">
+                    <Setter Property="Foreground" Value="#FFB8FFD9" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKey}" Value="cancelled">
+                    <Setter Property="Foreground" Value="#FFFFD2DA" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKey}" Value="expired">
+                    <Setter Property="Foreground" Value="#FFE5F0FF" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  Padding="0"
+                  Focusable="False">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="{Binding StatusMessage}"
+                       Margin="0,0,0,16"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       TextWrapping="Wrap" />
+
+            <Grid Grid.Row="1"
+                  Margin="0,0,0,24">
+                <UniformGrid Columns="4"
+                             Visibility="{Binding IsOnlyMine, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Border Style="{StaticResource ReservationKpiCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Total Reservations"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding TotalReservationsCount}"
+                                       Margin="0,8,0,0"
+                                       FontSize="28"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="Every reservation linked to your member account."
+                                       Margin="0,8,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource ReservationKpiCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Active"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding ActiveReservationsCount}"
+                                       Margin="0,8,0,0"
+                                       FontSize="28"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="Reservations still moving through queue or pickup readiness."
+                                       Margin="0,8,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource ReservationKpiCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Fulfilled"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding FulfilledReservationsCount}"
+                                       Margin="0,8,0,0"
+                                       FontSize="28"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="Reservations already completed at the circulation desk."
+                                       Margin="0,8,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource ReservationKpiCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Visible Rows"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding VisibleReservationsCount}"
+                                       Margin="0,8,0,0"
+                                       FontSize="28"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="Results after your current reservation filters are applied."
+                                       Margin="0,8,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <UniformGrid Columns="4"
+                             Visibility="{Binding IsOnlyMine, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                    <Border Style="{StaticResource ReservationKpiCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Total Reservations"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding TotalReservationsCount}"
+                                       Margin="0,8,0,0"
+                                       FontSize="28"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="Every queued reservation currently returned by the WCF reservation service."
+                                       Margin="0,8,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource ReservationKpiCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Pending"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding PendingReservationsCount}"
+                                       Margin="0,8,0,0"
+                                       FontSize="28"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="Requests still waiting for circulation staff action."
+                                       Margin="0,8,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource ReservationKpiCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Reserved"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding ReservedReservationsCount}"
+                                       Margin="0,8,0,0"
+                                       FontSize="28"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="Member-ready reservations currently inside the pickup window."
+                                       Margin="0,8,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource ReservationKpiCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Fulfilled"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding FulfilledReservationsCount}"
+                                       Margin="0,8,0,0"
+                                       FontSize="28"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="Reservations already closed after successful pickup or processing."
+                                       Margin="0,8,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+            </Grid>
+
+            <Border Grid.Row="2"
+                    Style="{StaticResource GlassCardStyle}"
+                    Margin="0,0,0,24">
+                <StackPanel>
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="Filter Reservations"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding FilterDescription}"
+                                   Margin="0,6,0,0"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <WrapPanel>
+                        <StackPanel Width="320"
+                                    Margin="0,0,16,16">
+                            <TextBlock Text="{Binding SearchPrompt}"
+                                       Margin="0,0,0,8"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                     Text="{Binding DraftSearchText, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel Width="220"
+                                    Margin="0,0,16,16">
+                            <TextBlock Text="Status"
+                                       Margin="0,0,0,8"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                                      SelectedValue="{Binding DraftStatusFilter, UpdateSourceTrigger=PropertyChanged}"
+                                      SelectedValuePath="Tag">
+                                <ComboBoxItem Content="All Statuses"
+                                              Tag="" />
+                                <ComboBoxItem Content="Pending"
+                                              Tag="pending" />
+                                <ComboBoxItem Content="Reserved"
+                                              Tag="reserved" />
+                                <ComboBoxItem Content="Fulfilled"
+                                              Tag="fulfilled" />
+                                <ComboBoxItem Content="Cancelled"
+                                              Tag="cancelled" />
+                                <ComboBoxItem Content="Expired"
+                                              Tag="expired" />
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,24,0,16"
+                                    VerticalAlignment="Bottom">
+                            <Button Content="Search"
+                                    Margin="0,0,12,0"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Command="{Binding ApplyFiltersCommand}" />
+                            <Button Content="Clear Filters"
+                                    Margin="0,0,12,0"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding ClearFiltersCommand}" />
+                            <Button Content="Refresh"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding ResetAndRefreshCommand}" />
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="3"
+                    Style="{StaticResource GlassCardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Margin="0,0,0,16">
+                        <StackPanel DockPanel.Dock="Left">
+                            <TextBlock Text="{Binding DisplayName}"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="{Binding Subtitle}"
+                                       Margin="0,6,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Border DockPanel.Dock="Right"
+                                Background="{DynamicResource SurfaceAltBrush}"
+                                BorderBrush="{DynamicResource BorderBrushNeon}"
+                                BorderThickness="1"
+                                CornerRadius="16"
+                                Padding="14,10">
+                            <TextBlock Text="{Binding VisibleReservationsCount, StringFormat=Visible Rows: {0}}"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </Border>
+                    </DockPanel>
+
+                    <Grid Grid.Row="1">
+                        <DataGrid Style="{StaticResource ModernDataGridStyle}"
+                                  ItemsSource="{Binding ItemsView}"
+                                  Visibility="{Binding IsOnlyMine, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                  MaxHeight="560">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#"
+                                                    Binding="{Binding RowNumber}"
+                                                    Width="60" />
+                                <DataGridTextColumn Header="Title"
+                                                    Binding="{Binding BookTitle}"
+                                                    Width="1.4*" />
+                                <DataGridTextColumn Header="Author"
+                                                    Binding="{Binding BookAuthor}"
+                                                    Width="1.1*" />
+                                <DataGridTextColumn Header="ISBN"
+                                                    Binding="{Binding BookIsbn}"
+                                                    Width="150" />
+                                <DataGridTextColumn Header="Expiry"
+                                                    Binding="{Binding DisplayExpiryLabel}"
+                                                    Width="170" />
+                                <DataGridTemplateColumn Header="Status"
+                                                        Width="130">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource ReservationStatusBadgeBorderStyle}"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding StatusLabel}"
+                                                           Style="{StaticResource ReservationStatusBadgeTextStyle}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <DataGrid Style="{StaticResource ModernDataGridStyle}"
+                                  ItemsSource="{Binding ItemsView}"
+                                  Visibility="{Binding IsOnlyMine, Converter={StaticResource InverseBooleanToVisibilityConverter}}"
+                                  MaxHeight="560">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#"
+                                                    Binding="{Binding RowNumber}"
+                                                    Width="60" />
+                                <DataGridTextColumn Header="User"
+                                                    Binding="{Binding MemberName}"
+                                                    Width="1.1*" />
+                                <DataGridTextColumn Header="Email"
+                                                    Binding="{Binding MemberEmail}"
+                                                    Width="1.2*" />
+                                <DataGridTextColumn Header="Book"
+                                                    Binding="{Binding BookTitle}"
+                                                    Width="1.4*" />
+                                <DataGridTemplateColumn Header="Status"
+                                                        Width="130">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource ReservationStatusBadgeBorderStyle}"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding StatusLabel}"
+                                                           Style="{StaticResource ReservationStatusBadgeTextStyle}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Requested"
+                                                    Binding="{Binding RequestedAt, StringFormat={}{0:dd MMM yyyy HH:mm}}"
+                                                    Width="170" />
+                                <DataGridTextColumn Header="Expiry"
+                                                    Binding="{Binding DisplayExpiryLabel}"
+                                                    Width="170" />
+                                <DataGridTemplateColumn Header="Update To"
+                                                        Width="150">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                                                      SelectedValue="{Binding PendingStatus, UpdateSourceTrigger=PropertyChanged}"
+                                                      SelectedValuePath="Tag">
+                                                <ComboBoxItem Content="Fulfilled"
+                                                              Tag="FULFILLED" />
+                                                <ComboBoxItem Content="Cancelled"
+                                                              Tag="CANCELLED" />
+                                            </ComboBox>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Action"
+                                                        Width="120">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Update"
+                                                    Style="{StaticResource PrimaryButtonStyle}"
+                                                    Command="{Binding DataContext.UpdateStatusCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    IsEnabled="{Binding CanApplyUpdate}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <Border Background="{DynamicResource SurfaceAltBrush}"
+                                BorderBrush="{DynamicResource BorderBrushNeon}"
+                                BorderThickness="1"
+                                CornerRadius="22"
+                                Padding="32"
+                                Visibility="{Binding HasVisibleReservations, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                            <StackPanel VerticalAlignment="Center"
+                                        HorizontalAlignment="Center"
+                                        MaxWidth="520">
+                                <TextBlock Text="{Binding EmptyStateTitle}"
+                                           FontSize="20"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           TextAlignment="Center" />
+                                <TextBlock Text="{Binding EmptyStateDescription}"
+                                           Margin="0,10,0,0"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <ProgressBar VerticalAlignment="Top"
+                                     Margin="0,0,0,10"
+                                     IsIndeterminate="True"
+                                     Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

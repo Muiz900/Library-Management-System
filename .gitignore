@@ -1,0 +1,32 @@
+## Visual Studio
+.vs/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+bld/
+[Bb]in/
+[Oo]bj/
+[Log]/
+
+# NuGet Packages
+packages/
+*.nuget.g.props
+*.nuget.g.targets
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Backups and Local Data
+App_Data/backups/
+*.json.bak
+*.bak
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini

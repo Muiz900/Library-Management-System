@@ -1,0 +1,316 @@
+<Window x:Class="Client.WPF.Views.Dialogs.BookEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Edit Book"
+        Width="960"
+        Height="780"
+        Background="Transparent"
+        AllowsTransparency="True"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStyle="None"
+        WindowStartupLocation="CenterOwner">
+    <Grid>
+        <Border Margin="16"
+                CornerRadius="28"
+                Background="{DynamicResource WindowBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushNeon}"
+                BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="28,28,0,0"
+                        Padding="24,20"
+                        MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel>
+                            <TextBlock Text="Edit Book"
+                                       FontSize="24"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="Manage book details and copy settings below."
+                                       Margin="0,8,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Button Grid.Column="1"
+                                Width="42"
+                                Height="32"
+                                Content="X"
+                                Style="{StaticResource DangerButtonStyle}"
+                                Click="CloseButton_Click" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1"
+                      Margin="24">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Section 1: Book Details -->
+                    <Border CornerRadius="16"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderBrushNeon}"
+                            BorderThickness="1"
+                            Padding="20,16"
+                            Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="Book Details"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       Margin="0,0,0,12" />
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Text="Title"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           Margin="0,0,0,10" />
+                                <TextBox x:Name="TitleTextBox"
+                                         Grid.Column="1"
+                                         Style="{StaticResource ModernTextBoxStyle}"
+                                         Margin="12,0,20,10" />
+
+                                <TextBlock Grid.Column="2"
+                                           Text="Author"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           Margin="0,0,0,10" />
+                                <TextBox x:Name="AuthorTextBox"
+                                         Grid.Column="3"
+                                         Style="{StaticResource ModernTextBoxStyle}"
+                                         Margin="12,0,0,10" />
+
+                                <TextBlock Grid.Row="1"
+                                           Text="ISBN"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBox x:Name="IsbnTextBox"
+                                         Grid.Row="1"
+                                         Grid.Column="1"
+                                         Style="{StaticResource ModernTextBoxStyle}"
+                                         Margin="12,0,20,0" />
+
+                                <TextBlock Grid.Row="1"
+                                           Grid.Column="2"
+                                           Text="Price"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBox x:Name="PriceTextBox"
+                                         Grid.Row="1"
+                                         Grid.Column="3"
+                                         Style="{StaticResource ModernTextBoxStyle}"
+                                         Margin="12,0,0,0" />
+                            </Grid>
+                            
+                            <Button Margin="0,12,0,0"
+                                    Width="130"
+                                    HorizontalAlignment="Right"
+                                    Content="Save Book"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Click="SaveBookButton_Click" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Section 2: Add Copies -->
+                    <Border Grid.Row="1"
+                            CornerRadius="16"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderBrushNeon}"
+                            BorderThickness="1"
+                            Padding="20,16"
+                            Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="Add Copies"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       Margin="0,0,0,12" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition Width="130" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Margin="0,0,12,0">
+                                    <TextBlock Text="Count"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               Margin="0,0,0,6" />
+                                    <TextBox x:Name="AddCountTextBox"
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             Text="1" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1"
+                                            Margin="0,0,12,0">
+                                    <TextBlock Text="Condition"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               Margin="0,0,0,6" />
+                                    <ComboBox x:Name="AddConditionComboBox"
+                                              Style="{StaticResource ModernComboBoxStyle}">
+                                        <ComboBoxItem Content="4" />
+                                        <ComboBoxItem Content="3" />
+                                        <ComboBoxItem Content="2" />
+                                        <ComboBoxItem Content="1" />
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2"
+                                            Margin="0,0,12,0">
+                                    <TextBlock Text="Section"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               Margin="0,0,0,6" />
+                                    <TextBox x:Name="AddSectionTextBox"
+                                             Style="{StaticResource ModernTextBoxStyle}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="3"
+                                            Margin="0,0,12,0">
+                                    <TextBlock Text="Shelf No"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               Margin="0,0,0,6" />
+                                    <TextBox x:Name="AddShelfTextBox"
+                                             Style="{StaticResource ModernTextBoxStyle}" />
+                                </StackPanel>
+
+                                <Button Grid.Column="4"
+                                        Margin="0,22,0,0"
+                                        Width="130"
+                                        Height="40"
+                                        VerticalAlignment="Top"
+                                        Content="Add Copies"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Click="AddCopiesButton_Click" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Section 3: Copy Operations -->
+                    <Border Grid.Row="2"
+                            CornerRadius="16"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderBrushNeon}"
+                            BorderThickness="1"
+                            Padding="20,16">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="Copy Operations"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       Margin="0,0,0,12" />
+
+                            <DataGrid x:Name="CopiesDataGrid"
+                                      Grid.Row="1"
+                                      Style="{StaticResource ModernDataGridStyle}"
+                                      IsReadOnly="False"
+                                      AutoGenerateColumns="False"
+                                      CanUserAddRows="False"
+                                      ItemsSource="{Binding Copies, RelativeSource={RelativeSource AncestorType=Window}}">
+                                <DataGrid.Resources>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="Margin" Value="12,6" />
+                                    </Style>
+                                    <Style TargetType="TextBox">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                        <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushNeon}" />
+                                        <Setter Property="Padding" Value="6,4" />
+                                    </Style>
+                                </DataGrid.Resources>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Copy Code"
+                                                        Binding="{Binding CopyCode}"
+                                                        IsReadOnly="True"
+                                                        Width="140" />
+                                    <DataGridTextColumn Header="Condition"
+                                                        Binding="{Binding ConditionLevel, UpdateSourceTrigger=PropertyChanged}"
+                                                        Width="90" />
+                                    <DataGridTextColumn Header="Status"
+                                                        Binding="{Binding Status, UpdateSourceTrigger=PropertyChanged}"
+                                                        Width="120" />
+                                    <DataGridTextColumn Header="Section"
+                                                        Binding="{Binding Section, UpdateSourceTrigger=PropertyChanged}"
+                                                        Width="*" />
+                                    <DataGridTextColumn Header="Shelf"
+                                                        Binding="{Binding ShelfNo, UpdateSourceTrigger=PropertyChanged}"
+                                                        Width="*" />
+                                    <DataGridTemplateColumn Header="Actions"
+                                                            Width="180">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Content="Save"
+                                                            Width="70"
+                                                            Height="28"
+                                                            Margin="0,0,8,0"
+                                                            Tag="{Binding}"
+                                                            Style="{StaticResource SecondaryButtonStyle}"
+                                                            Click="SaveCopyButton_Click" />
+                                                    <Button Content="Delete"
+                                                            Width="70"
+                                                            Height="28"
+                                                            Tag="{Binding}"
+                                                            Style="{StaticResource DangerButtonStyle}"
+                                                            Click="DeleteCopyButton_Click" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <Border Grid.Row="2"
+                        Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrushNeon}"
+                        BorderThickness="0,1,0,0"
+                        CornerRadius="0,0,28,28"
+                        Padding="24,18">
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Right">
+                        <Button Content="Close"
+                                Width="110"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Click="CloseButton_Click" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
